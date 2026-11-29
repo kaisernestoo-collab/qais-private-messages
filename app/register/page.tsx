@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import AuthCard from "@/components/AuthCard";
+import GoogleButton, { OrDivider } from "@/components/GoogleButton";
 import { createClient } from "@/lib/supabase/client";
 import { USERNAME_RE } from "@/lib/utils/format";
 
@@ -61,6 +62,8 @@ export default function RegisterPage() {
 
   return (
     <AuthCard title="Create your account" subtitle="You'll get a unique UID others can use to find you.">
+      <GoogleButton label="Sign up with Google" />
+      <OrDivider />
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className="label" htmlFor="dn">Display name</label>

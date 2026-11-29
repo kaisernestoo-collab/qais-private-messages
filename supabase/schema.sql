@@ -102,24 +102,45 @@ create trigger profiles_guard_trg before update on public.profiles
 -- Buat profil otomatis saat user mendaftar (data dari raw_user_meta_data).
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare uname text; dname text; attempts int := 0;
+declare
+  explicit_name text; base text; uname text; dname text; avatar text; attempts int := 0;
 begin
-  uname := coalesce(nullif(trim(new.raw_user_meta_data->>'username'), ''),
-                    'user' || substr(replace(new.id::text, '-', ''), 1, 8));
-  dname := coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'), ''), uname);
-  if exists (select 1 from public.profiles where lower(username) = lower(uname)) then
-    raise exception 'USERNAME_TAKEN';
+  explicit_name := nullif(trim(new.raw_user_meta_data->>'username'), '');
+  if explicit_name is not null then
+    uname := explicit_name;                       -- pendaftaran manual: username dari form
+    if exists (select 1 from public.profiles where lower(username) = lower(uname)) then
+      raise exception 'USERNAME_TAKEN';
+    end if;
+  else
+    -- Google / OAuth: buat username otomatis dari email (bisa diubah nanti di Profile)
+    base := left(regexp_replace(lower(split_part(coalesce(new.email, ''), '@', 1)), '[^a-z0-9_]', '', 'g'), 14);
+    if char_length(base) < 3 then base := 'user' || substr(replace(new.id::text, '-', ''), 1, 6); end if;
+    uname := base;
+    while exists (select 1 from public.profiles where lower(username) = lower(uname)) loop
+      uname := base || '_' || substr(md5(random()::text), 1, 5);
+    end loop;
   end if;
+
+  dname := left(coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'), ''),
+                         nullif(trim(new.raw_user_meta_data->>'full_name'), ''),
+                         nullif(trim(new.raw_user_meta_data->>'name'), ''),
+                         uname), 50);
+  avatar := coalesce(nullif(new.raw_user_meta_data->>'avatar_url', ''), nullif(new.raw_user_meta_data->>'picture', ''));
+
   loop
     begin
-      insert into public.profiles (id, username, display_name) values (new.id, uname, dname);
+      insert into public.profiles (id, username, display_name, avatar_url) values (new.id, uname, dname, avatar);
       exit;
     exception when unique_violation then
       attempts := attempts + 1;
-      if exists (select 1 from public.profiles where lower(username) = lower(uname)) then
-        raise exception 'USERNAME_TAKEN';
+      if attempts >= 5 then raise; end if;
+      if explicit_name is not null then
+        if exists (select 1 from public.profiles where lower(username) = lower(uname)) then
+          raise exception 'USERNAME_TAKEN';
+        end if;
+      else
+        uname := base || '_' || substr(md5(random()::text), 1, 5);
       end if;
-      if attempts >= 5 then raise; end if;  -- tabrakan UID langka → coba lagi
     end;
   end loop;
   return new;
