@@ -1,31 +1,23 @@
 "use client";
-import { Copy, MessageCircle, Plus } from "lucide-react";
-import { useApp } from "@/components/AppContext";
+import { SquarePen } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { useChatData } from "@/components/ChatDataProvider";
+import { CopyButton } from "@/components/CopyButton";
 
 export default function Dashboard() {
-  const { me, openStartChat, toast } = useApp();
+  const { profile } = useAuth();
+  const { openStartChat } = useChatData();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-900 text-white">
-        <MessageCircle size={26} />
-      </div>
-      <h1 className="text-xl font-semibold">Welcome, {me.display_name}</h1>
-      <p className="mt-2 max-w-sm text-sm text-neutral-500">
-        Select a conversation, or start a new one with someone&apos;s UID. Share yours so they can find you.
+    <div className="flex h-full flex-col items-center justify-center px-8 text-center">
+      <p className="text-sm font-medium text-neutral-500">Your UID</p>
+      <p className="mt-1 text-8xl font-extrabold leading-none tracking-tighter text-brand-600 tabular-nums">{profile?.uid}</p>
+      <h1 className="mt-8 text-2xl font-bold tracking-tight">Hi, {profile?.displayName}</h1>
+      <p className="mt-2 max-w-md text-neutral-600">
+        Pick a conversation on the left, or start a new one. Share your UID so friends can find you.
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
-        <button className="btn-primary" onClick={openStartChat}>
-          <Plus size={16} /> Start chat
-        </button>
-        <button
-          className="btn-secondary"
-          onClick={async () => {
-            await navigator.clipboard.writeText(String(me.uid));
-            toast("success", "UID copied.");
-          }}
-        >
-          <Copy size={16} /> Copy my UID ({me.uid})
-        </button>
+      <div className="mt-6 flex gap-3">
+        <button onClick={openStartChat} className="btn-primary"><SquarePen size={16} />Start chat</button>
+        {profile && <CopyButton text={profile.uid} label="Copy my UID" />}
       </div>
     </div>
   );

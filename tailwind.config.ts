@@ -1,21 +1,23 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./hooks/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Figtree Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
+      },
       colors: {
+        ink: "#0b0b0d",
         brand: {
-          50: "#eff6ff", 100: "#dbeafe", 500: "#3b82f6",
-          600: "#2563eb", 700: "#1d4ed8",
+          DEFAULT: "#1d4ed8",
+          50: "#eff4ff",
+          100: "#dbe6ff",
+          500: "#2f63f0",
+          600: "#1d4ed8",
+          700: "#1a41b5",
         },
       },
-      fontFamily: { sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"] },
-      keyframes: {
-        pop: { "0%": { opacity: "0", transform: "scale(.97)" }, "100%": { opacity: "1", transform: "scale(1)" } },
-        slide: { "0%": { opacity: "0", transform: "translateY(6px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
-      },
-      animation: { pop: "pop .15s ease-out", slide: "slide .2s ease-out" },
     },
   },
   plugins: [],

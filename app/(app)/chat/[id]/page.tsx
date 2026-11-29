@@ -1,6 +1,8 @@
-import ChatRoom from "@/components/ChatRoom";
+"use client";
+import { useParams } from "next/navigation";
+import { ChatView } from "@/components/ChatView";
 
-export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <ChatRoom key={id} id={id} />;
+export default function ChatPage() {
+  const { id } = useParams<{ id: string }>();
+  return <ChatView key={id} id={id} />;
 }

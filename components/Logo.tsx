@@ -1,16 +1,17 @@
-import { MessageCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function Logo({ size = "md" }: { size?: "md" | "lg" }) {
-  const box = size === "lg" ? "h-11 w-11" : "h-8 w-8";
-  const icon = size === "lg" ? 22 : 17;
+export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className={`${box} flex items-center justify-center rounded-xl bg-neutral-900 text-white`}>
-        <MessageCircle size={icon} strokeWidth={2.2} />
-      </div>
-      <span className={`${size === "lg" ? "text-xl" : "text-[15px]"} font-semibold tracking-tight`}>
-        ERNESTO CHAT
-      </span>
-    </div>
+    <span
+      className={cn("inline-flex items-center justify-center rounded-xl bg-brand-600 font-extrabold text-white", className)}
+      style={{ width: size, height: size, fontSize: size * 0.5 }}
+      aria-hidden
+    >
+      E
+    </span>
   );
+}
+
+export function Wordmark({ className }: { className?: string }) {
+  return <span className={cn("font-extrabold tracking-tight", className)}>ERNESTO CHAT</span>;
 }

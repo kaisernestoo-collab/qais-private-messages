@@ -1,26 +1,45 @@
-import { redirect } from "next/navigation";
-import AppShell from "@/components/AppShell";
-import { createClient } from "@/lib/supabase/server";
-import { PROFILE_COLUMNS, type Profile } from "@/types";
+"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { Shell } from "@/components/Shell";
+import { LogoMark } from "@/components/Logo";
+import { logout } from "@/lib/services";
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, profile, loading, profileError } = useAuth();
+  const router = useRouter();
 
-  const { data: profile } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", user.id).single();
-  if (!profile) {
+  useEffect(() => {
+    if (!loading && !user) router.replace("/login");
+  }, [loading, user, router]);
+
+  if (loading || !user) {
     return (
-      <main className="flex min-h-dvh items-center justify-center p-6 text-center text-sm text-neutral-600">
-        Your profile could not be loaded. Make sure supabase/schema.sql was executed, then sign in again.
-      </main>
+      <div className="flex min-h-dvh items-center justify-center">
+        <LogoMark size={48} className="animate-pulse" />
+      </div>
     );
   }
-  return (
-    <AppShell initialProfile={profile as Profile} email={user.email ?? ""}>
-      {children}
-    </AppShell>
-  );
+
+  if (!profile) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+        {profileError ? (
+          <>
+            <div className="alert-error max-w-md" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" />{profileError}</div>
+            <button className="btn-outline" onClick={() => logout(user.uid).then(() => router.replace("/login"))}>Log out</button>
+          </>
+        ) : (
+          <>
+            <Loader2 className="animate-spin text-brand-600" />
+            <p className="text-neutral-600">Setting up your account…</p>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return <Shell>{children}</Shell>;
 }
